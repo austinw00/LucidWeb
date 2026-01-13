@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucid Board | LED Matrix Scoreboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #0066ff;
+            --light-blue: #00a8ff;
+            --dark-bg: #0a0a0f;
+            --card-bg: #12121a;
+            --text-white: #ffffff;
+            --text-gray: #a0a0a0;
+            --gradient-blue: linear-gradient(135deg, #0066ff 0%, #00a8ff 100%);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-white);
+        }
+
+        .nav-cta {
+            background: var(--gradient-blue);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 102, 255, 0.3);
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-white);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 5% 80px;
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 102, 255, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 600px;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 102, 255, 0.1);
+            border: 1px solid rgba(0, 102, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--light-blue);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 span {
+            background: var(--gradient-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--gradient-blue);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 102, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-blue);
+            background: rgba(0, 102, 255, 0.1);
+        }
+
+        .hero-image {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50%;
+            max-width: 700px;
+        }
+
+        .board-display {
+            background: linear-gradient(145deg, #1a1a24 0%, #0d0d12 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.5), 
+                        0 0 0 1px rgba(255, 255, 255, 0.05),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .led-matrix {
+            background: #000;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .led-panel {
+            flex: 1;
+            aspect-ratio: 1;
+            background: linear-gradient(180deg, #111 0%, #000 100%);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .led-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.3) 2px,
+                    rgba(0, 0, 0, 0.3) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.3) 2px,
+                    rgba(0, 0, 0, 0.3) 4px
+                );
+        }
+
+        .led-content {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00ff88;
+            text-shadow: 0 0 20px #00ff88;
+            z-index: 1;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .led-content.blue {
+            color: var(--light-blue);
+            text-shadow: 0 0 20px var(--light-blue);
+        }
+
+        .led-content.red {
+            color: #ff4444;
+            text-shadow: 0 0 20px #ff4444;
+        }
+
+        @keyframes glow {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+
+        /* Features Section */
+        .section {
+            padding: 100px 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-blue);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+        }
+
+        /* Sports Section */
+        .sports-section {
+            background: linear-gradient(180deg, var(--dark-bg) 0%, var(--card-bg) 50%, var(--dark-bg) 100%);
+        }
+
+        .sports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .sport-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .sport-item:hover {
+            background: rgba(0, 102, 255, 0.1);
+            border-color: rgba(0, 102, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .sport-item img,
+        .sport-item .sport-logo {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 10px rgba(0, 102, 255, 0.5));
+            transition: transform 0.3s ease;
+        }
+
+        .sport-item:hover img,
+        .sport-item:hover .sport-logo {
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 15px rgba(0, 102, 255, 0.8));
+        }
+
+        .sport-item span {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* LED Matrix Ticker Background */
+        .led-ticker-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(0, 0, 0, 0.1) 3px,
+                    rgba(0, 0, 0, 0.1) 6px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(0, 0, 0, 0.1) 3px,
+                    rgba(0, 0, 0, 0.1) 6px
+                );
+        }
+
+        /* Frosted glass overlay for readability */
+        .frosted-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            background: rgba(10, 10, 15, 0.3);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+
+        .ticker-row {
+            display: flex;
+            white-space: nowrap;
+            animation: ticker-scroll 25s linear infinite;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 200, 255, 0.1);
+        }
+
+        .ticker-row:nth-child(even) {
+            animation-direction: reverse;
+            animation-duration: 30s;
+        }
+
+        .ticker-row:nth-child(3) { animation-duration: 28s; }
+        .ticker-row:nth-child(4) { animation-duration: 32s; }
+        .ticker-row:nth-child(5) { animation-duration: 26s; }
+        .ticker-row:nth-child(6) { animation-duration: 35s; }
+        .ticker-row:nth-child(7) { animation-duration: 22s; animation-direction: reverse; }
+        .ticker-row:nth-child(8) { animation-duration: 27s; }
+
+        .game-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-right: 80px;
+            font-family: 'Orbitron', 'Share Tech Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 200, 255, 0.2);
+        }
+
+        .game-score .team-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        .game-score .team {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-score .team-abbr {
+            min-width: 45px;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .game-score .team-score {
+            font-size: 1.3rem;
+            min-width: 35px;
+            text-align: right;
+        }
+
+        .game-score .vs {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+        }
+
+        .game-score .status {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #00ff88;
+            text-shadow: 0 0 8px #00ff88;
+            animation: status-pulse 2s ease-in-out infinite;
+        }
+
+        .game-score .status.final {
+            color: #888;
+            text-shadow: none;
+            animation: none;
+        }
+
+        .game-score .status.live {
+            color: #ff4444;
+            text-shadow: 0 0 8px #ff4444;
+        }
+
+        .game-score .league-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        .game-score .league-badge.nfl { background: #013369; color: white; }
+        .game-score .league-badge.nba { background: #1d428a; color: white; }
+        .game-score .league-badge.mlb { background: #bf0d3e; color: white; }
+        .game-score .league-badge.nhl { background: #000; color: #ff6600; border: 1px solid #ff6600; }
+        .game-score .league-badge.ncaaf { background: #8B4513; color: white; }
+        .game-score .league-badge.ncaab { background: #FF6B00; color: white; }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes status-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Scanline effect */
+        .led-ticker-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                transparent 50%,
+                rgba(0, 0, 0, 0.03) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* LED Glow effect */
+        .led-ticker-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(
+                ellipse at center,
+                rgba(0, 100, 255, 0.03) 0%,
+                transparent 70%
+            );
+            pointer-events: none;
+        }
+
+        /* Pricing Section */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 3rem 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .pricing-card.featured {
+            border: 2px solid var(--primary-blue);
+            box-shadow: 0 0 60px rgba(0, 102, 255, 0.2);
+        }
+
+        .pricing-card.featured::before {
+            content: 'BEST VALUE';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient-blue);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-card .board-count {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pricing-card .price {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-card .price span {
+            font-size: 1.5rem;
+            color: var(--text-gray);
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .pricing-features li i {
+            color: var(--light-blue);
+        }
+
+        .pricing-card .btn-primary {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* How It Works */
+        .steps-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+        }
+
+        .step h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .step p {
+            color: var(--text-gray);
+        }
+
+        /* Gallery / Showcase */
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .showcase-item {
+            aspect-ratio: 16/10;
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .showcase-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, transparent 100%);
+        }
+
+        .showcase-item i {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+        }
+
+        .showcase-item span {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            background: linear-gradient(180deg, var(--dark-bg) 0%, var(--card-bg) 100%);
+        }
+
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-form {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .contact-form .btn-primary {
+            width: 100%;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 60px 5% 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .footer-brand p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            max-width: 300px;
+        }
+
+        .footer-links h4 {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-white);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-gray);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-gray);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-image {
+                display: none;
+            }
+
+            .hero-content {
+                max-width: 100%;
+                text-align: center;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .showcase-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-brand p {
+                max-width: 100%;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .showcase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- LED Matrix Ticker Background with Real ESPN Scores -->
+    <div class="led-ticker-bg" id="liveTicker">
+        <!-- Scores will be dynamically loaded here -->
+        <div class="ticker-row" id="ticker-row-1"></div>
+        <div class="ticker-row" id="ticker-row-2"></div>
+        <div class="ticker-row" id="ticker-row-3"></div>
+        <div class="ticker-row" id="ticker-row-4"></div>
+        <div class="ticker-row" id="ticker-row-5"></div>
+        <div class="ticker-row" id="ticker-row-6"></div>
+        <div class="ticker-row" id="ticker-row-7"></div>
+        <div class="ticker-row" id="ticker-row-8"></div>
+    </div>
+
+    <!-- Frosted Glass Overlay -->
+    <div class="frosted-overlay"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">LUCID BOARD</div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#sports">Sports</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#contact" class="nav-cta">Order Now</a>
+        <div class="mobile-menu">
+            <i class="fas fa-bars"></i>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-bolt"></i> Next-Gen LED Display Technology
+            </div>
+            <h1>Transform Your Space With <span>Lucid Board</span></h1>
+            <p>The ultimate LED matrix scoreboard for sports bars, man caves, and game rooms. Track every game, every score, in stunning real-time — all controlled from your phone.</p>
+            <div class="hero-buttons">
+                <a href="#pricing" class="btn-primary">
+                    <i class="fas fa-shopping-cart"></i> View Pricing
+                </a>
+                <a href="#features" class="btn-secondary">
+                    <i class="fas fa-play"></i> Learn More
+                </a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="board-display floating">
+                <div class="led-matrix">
+                    <div class="led-panel">
+                        <span class="led-content">NFL</span>
+                    </div>
+                    <div class="led-panel">
+                        <span class="led-content blue">24-17</span>
+                    </div>
+                    <div class="led-panel">
+                        <span class="led-content red">Q4</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section" id="features">
+        <div class="section-header fade-in">
+            <h2>Everything You Need</h2>
+            <p>Lucid Board brings sports, entertainment, and information together in one beautiful display.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Phone Controlled</h3>
+                <p>Full control from your smartphone. Change displays, switch games, and customize settings from anywhere in the room.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-football-ball"></i>
+                </div>
+                <h3>Live Sports Scores</h3>
+                <p>Real-time scores from NFL, NBA, MLB, NHL, College Sports, PGA, NASCAR, and more. Never miss a moment.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <h3>Weather & News</h3>
+                <p>Display current weather conditions, forecasts, and breaking news headlines when games aren't on.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Stock Ticker</h3>
+                <p>Keep track of your investments with a scrolling stock ticker showing real-time market data.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fab fa-spotify"></i>
+                </div>
+                <h3>Spotify Integration</h3>
+                <p>Display now playing information from your Spotify account with album art and track details.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h3>Custom Visuals</h3>
+                <p>Cool animations, custom graphics, and visual effects to set the perfect ambiance for any occasion.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sports Section -->
+    <section class="section sports-section" id="sports">
+        <div class="section-header fade-in">
+            <h2>Every Sport You Love</h2>
+            <p>From football to golf, we've got all your favorite sports covered with live scores and updates.</p>
+        </div>
+        <div class="sports-grid">
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <ellipse cx="50" cy="50" rx="35" ry="22" fill="none" stroke="#8B4513" stroke-width="3"/>
+                    <line x1="50" y1="28" x2="50" y2="72" stroke="white" stroke-width="2"/>
+                    <line x1="35" y1="38" x2="65" y2="38" stroke="white" stroke-width="1.5"/>
+                    <line x1="35" y1="50" x2="65" y2="50" stroke="white" stroke-width="1.5"/>
+                    <line x1="35" y1="62" x2="65" y2="62" stroke="white" stroke-width="1.5"/>
+                </svg>
+                <span>NFL</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="30" fill="#FF6B00" stroke="#000" stroke-width="2"/>
+                    <path d="M25 50 Q50 30 75 50" fill="none" stroke="#000" stroke-width="2"/>
+                    <line x1="50" y1="20" x2="50" y2="80" stroke="#000" stroke-width="2"/>
+                </svg>
+                <span>NBA</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="28" fill="white" stroke="#C41E3A" stroke-width="3"/>
+                    <path d="M30 35 Q50 50 30 65" fill="none" stroke="#C41E3A" stroke-width="2"/>
+                    <path d="M70 35 Q50 50 70 65" fill="none" stroke="#C41E3A" stroke-width="2"/>
+                </svg>
+                <span>MLB</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="25" fill="#111" stroke="#ff6600" stroke-width="4"/>
+                    <text x="50" y="58" text-anchor="middle" fill="white" font-size="18" font-weight="bold">NHL</text>
+                </svg>
+                <span>NHL</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <ellipse cx="50" cy="50" rx="30" ry="18" fill="#8B4513" stroke="#fff" stroke-width="2"/>
+                    <text x="50" y="56" text-anchor="middle" fill="white" font-size="14" font-weight="bold">NCAA</text>
+                </svg>
+                <span>College FB</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="25" fill="#FF6B00" stroke="#000" stroke-width="2"/>
+                    <text x="50" y="56" text-anchor="middle" fill="white" font-size="12" font-weight="bold">NCAA</text>
+                </svg>
+                <span>College BB</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="22" fill="white" stroke="#003366" stroke-width="3"/>
+                    <circle cx="50" cy="50" r="5" fill="#003366"/>
+                    <text x="50" y="85" text-anchor="middle" fill="#0066ff" font-size="14" font-weight="bold">PGA</text>
+                </svg>
+                <span>PGA</span>
+            </div>
+            <div class="sport-item fade-in">
+                <svg class="sport-logo" viewBox="0 0 100 100">
+                    <rect x="20" y="35" width="60" height="35" rx="3" fill="#111" stroke="#FFD700" stroke-width="2"/>
+                    <text x="50" y="58" text-anchor="middle" fill="#FFD700" font-size="14" font-weight="bold">NASCAR</text>
+                </svg>
+                <span>NASCAR</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Section -->
+    <section class="section" id="showcase">
+        <div class="section-header fade-in">
+            <h2>More Than Just Scores</h2>
+            <p>Lucid Board transforms to fit your needs throughout the day.</p>
+        </div>
+        <div class="showcase-grid">
+            <div class="showcase-item fade-in">
+                <i class="fas fa-trophy"></i>
+                <span>Live Scores</span>
+            </div>
+            <div class="showcase-item fade-in">
+                <i class="fas fa-cloud"></i>
+                <span>Weather</span>
+            </div>
+            <div class="showcase-item fade-in">
+                <i class="fas fa-newspaper"></i>
+                <span>News Headlines</span>
+            </div>
+            <div class="showcase-item fade-in">
+                <i class="fas fa-dollar-sign"></i>
+                <span>Stock Prices</span>
+            </div>
+            <div class="showcase-item fade-in">
+                <i class="fas fa-music"></i>
+                <span>Now Playing</span>
+            </div>
+            <div class="showcase-item fade-in">
+                <i class="fas fa-palette"></i>
+                <span>Visuals</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="section" id="pricing">
+        <div class="section-header fade-in">
+            <h2>Simple Pricing</h2>
+            <p>Choose the size that fits your space. No subscriptions, no hidden fees.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card fade-in">
+                <h3>Starter</h3>
+                <p class="board-count">3 LED Panels (30")</p>
+                <div class="price"><span>$</span>230</div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> 3 x 10" LED Panels</li>
+                    <li><i class="fas fa-check"></i> Phone Control App</li>
+                    <li><i class="fas fa-check"></i> All Sports Supported</li>
+                    <li><i class="fas fa-check"></i> Weather & News</li>
+                    <li><i class="fas fa-check"></i> Spotify Integration</li>
+                    <li><i class="fas fa-check"></i> Free Shipping</li>
+                </ul>
+                <a href="#contact" class="btn-primary">Order Now</a>
+            </div>
+            <div class="pricing-card featured fade-in">
+                <h3>Pro</h3>
+                <p class="board-count">6 LED Panels (60")</p>
+                <div class="price"><span>$</span>450</div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> 6 x 10" LED Panels</li>
+                    <li><i class="fas fa-check"></i> Phone Control App</li>
+                    <li><i class="fas fa-check"></i> All Sports Supported</li>
+                    <li><i class="fas fa-check"></i> Weather, News & Stocks</li>
+                    <li><i class="fas fa-check"></i> Spotify Integration</li>
+                    <li><i class="fas fa-check"></i> Custom Visuals</li>
+                    <li><i class="fas fa-check"></i> Priority Support</li>
+                    <li><i class="fas fa-check"></i> Free Shipping</li>
+                </ul>
+                <a href="#contact" class="btn-primary">Order Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+        <div class="section-header fade-in">
+            <h2>How It Works</h2>
+            <p>Get your Lucid Board up and running in minutes.</p>
+        </div>
+        <div class="steps-container">
+            <div class="step fade-in">
+                <div class="step-number">1</div>
+                <h3>Order Your Board</h3>
+                <p>Choose your size and complete your order. We'll ship it directly to your door.</p>
+            </div>
+            <div class="step fade-in">
+                <div class="step-number">2</div>
+                <h3>Easy Setup</h3>
+                <p>Mount the panels, connect them together, and plug in the power. No complex wiring needed.</p>
+            </div>
+            <div class="step fade-in">
+                <div class="step-number">3</div>
+                <h3>Connect & Enjoy</h3>
+                <p>Download the app, connect to your WiFi, and start displaying live scores instantly.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact-section" id="contact">
+        <div class="section-header fade-in">
+            <h2>Ready to Order?</h2>
+            <p>Fill out the form below and we'll get back to you within 24 hours.</p>
+        </div>
+        <div class="contact-container">
+            <form class="contact-form fade-in" id="orderForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="(555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="package">Select Package</label>
+                    <select id="package" name="package" required>
+                        <option value="">Choose your package...</option>
+                        <option value="starter">Starter - 3 Panels ($230)</option>
+                        <option value="pro">Pro - 6 Panels ($450)</option>
+                        <option value="custom">Custom Configuration</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message">Additional Requests</label>
+                    <textarea id="message" name="message" placeholder="Let us know if you have any custom requests or questions..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit Order Request
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo">LUCID BOARD</div>
+                <p>The ultimate LED matrix scoreboard for sports enthusiasts. Bringing live scores, weather, news, and entertainment to your space.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#sports">Sports</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Setup Guide</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Troubleshooting</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><a href="mailto:info@lucidboard.com">info@lucidboard.com</a></li>
+                    <li><a href="#">Support</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Lucid Board. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your order request! We will contact you within 24 hours.');
+            this.reset();
+        });
+
+        // Mobile menu toggle
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const navLinks = document.querySelector('.nav-links');
+        
+        mobileMenu.addEventListener('click', () => {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            navLinks.style.position = 'absolute';
+            navLinks.style.top = '100%';
+            navLinks.style.left = '0';
+            navLinks.style.right = '0';
+            navLinks.style.background = 'rgba(10, 10, 15, 0.98)';
+            navLinks.style.flexDirection = 'column';
+            navLinks.style.padding = '2rem';
+            navLinks.style.gap = '1.5rem';
+        });
+
+        // LED animation - cycle through different displays
+        const ledContents = document.querySelectorAll('.led-content');
+        const displays = [
+            ['NFL', '24-17', 'Q4'],
+            ['NBA', '108-102', 'FINAL'],
+            ['MLB', '5-3', '7th'],
+            ['72°F', 'SUNNY', 'NYC'],
+            ['AAPL', '+2.4%', '$198']
+        ];
+        
+        let displayIndex = 0;
+        
+        setInterval(() => {
+            displayIndex = (displayIndex + 1) % displays.length;
+            ledContents.forEach((el, i) => {
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.textContent = displays[displayIndex][i];
+                    el.style.opacity = '1';
+                }, 300);
+            });
+        }, 4000);
+
+        // ESPN API - Fetch Real Scores
+        const ESPN_APIS = {
+            nfl: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
+            nba: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
+            mlb: 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard',
+            nhl: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard',
+            ncaaf: 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard',
+            ncaab: 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
+        };
+
+        let allGames = [];
+
+        async function fetchScores(sport, url) {
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const games = data.events || [];
+                
+                return games.map(game => {
+                    const competition = game.competitions[0];
+                    const homeTeam = competition.competitors.find(c => c.homeAway === 'home');
+                    const awayTeam = competition.competitors.find(c => c.homeAway === 'away');
+                    
+                    return {
+                        sport: sport,
+                        homeTeam: {
+                            abbr: homeTeam.team.abbreviation,
+                            name: homeTeam.team.shortDisplayName,
+                            score: homeTeam.score,
+                            logo: homeTeam.team.logo,
+                            color: homeTeam.team.color ? `#${homeTeam.team.color}` : '#ffffff'
+                        },
+                        awayTeam: {
+                            abbr: awayTeam.team.abbreviation,
+                            name: awayTeam.team.shortDisplayName,
+                            score: awayTeam.score,
+                            logo: awayTeam.team.logo,
+                            color: awayTeam.team.color ? `#${awayTeam.team.color}` : '#ffffff'
+                        },
+                        status: game.status.type.shortDetail,
+                        state: game.status.type.state // pre, in, post
+                    };
+                });
+            } catch (error) {
+                console.log(`Error fetching ${sport}:`, error);
+                return [];
+            }
+        }
+
+        function createGameElement(game) {
+            const statusClass = game.state === 'in' ? 'live' : game.state === 'post' ? 'final' : '';
+            
+            return `
+                <div class="game-score">
+                    <span class="league-badge ${game.sport}">${game.sport.toUpperCase()}</span>
+                    <div class="team">
+                        <img class="team-logo" src="${game.awayTeam.logo}" alt="${game.awayTeam.abbr}" onerror="this.style.display='none'">
+                        <span class="team-abbr" style="color: ${game.awayTeam.color}">${game.awayTeam.abbr}</span>
+                        <span class="team-score" style="color: ${game.awayTeam.color}">${game.awayTeam.score}</span>
+                    </div>
+                    <span class="vs">@</span>
+                    <div class="team">
+                        <img class="team-logo" src="${game.homeTeam.logo}" alt="${game.homeTeam.abbr}" onerror="this.style.display='none'">
+                        <span class="team-abbr" style="color: ${game.homeTeam.color}">${game.homeTeam.abbr}</span>
+                        <span class="team-score" style="color: ${game.homeTeam.color}">${game.homeTeam.score}</span>
+                    </div>
+                    <span class="status ${statusClass}">${game.status}</span>
+                </div>
+            `;
+        }
+
+        function populateTicker(games) {
+            // Shuffle games for variety
+            const shuffled = [...games].sort(() => Math.random() - 0.5);
+            
+            // Distribute games across 8 rows
+            for (let i = 1; i <= 8; i++) {
+                const row = document.getElementById(`ticker-row-${i}`);
+                if (row) {
+                    let rowContent = '';
+                    // Add enough games to fill the row (duplicate for seamless scroll)
+                    const gamesPerRow = Math.max(6, Math.ceil(shuffled.length / 4));
+                    for (let j = 0; j < gamesPerRow * 2; j++) {
+                        const gameIndex = (j + (i * 3)) % shuffled.length;
+                        rowContent += createGameElement(shuffled[gameIndex]);
+                    }
+                    row.innerHTML = rowContent;
+                }
+            }
+        }
+
+        async function loadAllScores() {
+            console.log('Fetching live scores from ESPN...');
+            
+            const promises = Object.entries(ESPN_APIS).map(([sport, url]) => 
+                fetchScores(sport, url)
+            );
+            
+            const results = await Promise.all(promises);
+            allGames = results.flat();
+            
+            if (allGames.length > 0) {
+                console.log(`Loaded ${allGames.length} games`);
+                populateTicker(allGames);
+            } else {
+                // Fallback with sample data if no live games
+                console.log('No live games, using sample data');
+                const fallbackGames = [
+                    { sport: 'nfl', homeTeam: { abbr: 'KC', score: '24', logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/kc.png', color: '#E31837' }, awayTeam: { abbr: 'BUF', score: '21', logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/buf.png', color: '#00338D' }, status: 'Final', state: 'post' },
+                    { sport: 'nba', homeTeam: { abbr: 'LAL', score: '112', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/lal.png', color: '#552583' }, awayTeam: { abbr: 'BOS', score: '108', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/bos.png', color: '#007A33' }, status: 'Final', state: 'post' },
+                    { sport: 'nfl', homeTeam: { abbr: 'DAL', score: '31', logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/dal.png', color: '#003594' }, awayTeam: { abbr: 'PHI', score: '27', logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/phi.png', color: '#004C54' }, status: '4th 2:30', state: 'in' },
+                    { sport: 'nba', homeTeam: { abbr: 'GSW', score: '118', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/gs.png', color: '#1D428A' }, awayTeam: { abbr: 'PHX', score: '115', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/phx.png', color: '#1D1160' }, status: 'Final', state: 'post' },
+                    { sport: 'mlb', homeTeam: { abbr: 'NYY', score: '5', logo: 'https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png', color: '#003087' }, awayTeam: { abbr: 'LAD', score: '3', logo: 'https://a.espncdn.com/i/teamlogos/mlb/500/lad.png', color: '#005A9C' }, status: 'Final', state: 'post' },
+                    { sport: 'nhl', homeTeam: { abbr: 'TOR', score: '4', logo: 'https://a.espncdn.com/i/teamlogos/nhl/500/tor.png', color: '#00205B' }, awayTeam: { abbr: 'MTL', score: '2', logo: 'https://a.espncdn.com/i/teamlogos/nhl/500/mtl.png', color: '#AF1E2D' }, status: 'Final', state: 'post' },
+                    { sport: 'ncaaf', homeTeam: { abbr: 'OSU', score: '35', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/194.png', color: '#BB0000' }, awayTeam: { abbr: 'MICH', score: '28', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/130.png', color: '#00274C' }, status: 'Final', state: 'post' },
+                    { sport: 'ncaab', homeTeam: { abbr: 'DUKE', score: '82', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/150.png', color: '#003087' }, awayTeam: { abbr: 'UNC', score: '78', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/153.png', color: '#7BAFD4' }, status: 'Final', state: 'post' },
+                    { sport: 'nfl', homeTeam: { abbr: 'SF', score: '28', logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/sf.png', color: '#AA0000' }, awayTeam: { abbr: 'SEA', score: '24', logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/sea.png', color: '#002244' }, status: '3rd 8:45', state: 'in' },
+                    { sport: 'nba', homeTeam: { abbr: 'MIA', score: '105', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/mia.png', color: '#98002E' }, awayTeam: { abbr: 'NYK', score: '99', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/ny.png', color: '#006BB6' }, status: 'Halftime', state: 'in' },
+                    { sport: 'nhl', homeTeam: { abbr: 'BOS', score: '5', logo: 'https://a.espncdn.com/i/teamlogos/nhl/500/bos.png', color: '#FFB81C' }, awayTeam: { abbr: 'CHI', score: '3', logo: 'https://a.espncdn.com/i/teamlogos/nhl/500/chi.png', color: '#CF0A2C' }, status: '2nd Period', state: 'in' },
+                    { sport: 'mlb', homeTeam: { abbr: 'HOU', score: '6', logo: 'https://a.espncdn.com/i/teamlogos/mlb/500/hou.png', color: '#002D62' }, awayTeam: { abbr: 'ATL', score: '2', logo: 'https://a.espncdn.com/i/teamlogos/mlb/500/atl.png', color: '#CE1141' }, status: 'Top 7th', state: 'in' },
+                ];
+                populateTicker(fallbackGames);
+            }
+        }
+
+        // Load scores on page load
+        loadAllScores();
+        
+        // Refresh scores every 60 seconds
+        setInterval(loadAllScores, 60000);
+    </script>
+</body>
+</html>
